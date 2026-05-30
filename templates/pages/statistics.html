@@ -1,0 +1,215 @@
+{% extends 'pages/layout.html' %}
+{% block body %}
+<div class="page-header">
+    <h1 class="page-title">Business Analytics</h1>
+</div>
+
+<!-- Analytics Cards Grid -->
+<div class="metrics-grid">
+    <div class="metric-card">
+        <i class="fa fa-money" style="color: var(--status-confirmed); font-size: 24px; margin-bottom: 16px; background: rgba(0, 210, 132, 0.1); padding: 8px; border-radius: 8px;"></i>
+        <div class="metric-title">Gross Revenue</div>
+        <div class="metric-value">${{ total_revenue }}</div>
+    </div>
+    
+    <div class="metric-card">
+        <i class="fa fa-shopping-bag" style="color: var(--accent-blue); font-size: 24px; margin-bottom: 16px; background: rgba(62, 121, 247, 0.1); padding: 8px; border-radius: 8px;"></i>
+        <div class="metric-title">Average Order Value</div>
+        <div class="metric-value">${{ avg_order_value }}</div>
+    </div>
+    
+    <div class="metric-card">
+        <i class="fa fa-line-chart" style="color: #FFC107; font-size: 24px; margin-bottom: 16px; background: rgba(255, 193, 7, 0.1); padding: 8px; border-radius: 8px;"></i>
+        <div class="metric-title">Total Units Sold</div>
+        <div class="metric-value">{{ total_units_sold }}</div>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="data-table-container">
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 24px;">
+        <!-- Sales revenue trend line chart -->
+        <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 24px; border-radius: 12px;">
+            <h4 style="margin-top: 0; margin-bottom: 20px; font-weight: 500; display: flex; justify-content: space-between; align-items: center;">
+                <span>Sales Revenue Trend</span>
+                <span style="font-size: 12px; color: var(--text-muted);">Last 30 Days</span>
+            </h4>
+            <div style="height: 300px; position: relative;">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Category Distribution doughnut chart -->
+        <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 24px; border-radius: 12px;">
+            <h4 style="margin-top: 0; margin-bottom: 20px; font-weight: 500;">Sales by Category</h4>
+            <div style="height: 300px; position: relative; display: flex; align-items: center; justify-content: center;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+        <!-- Top Selling Products bar chart -->
+        <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 24px; border-radius: 12px;">
+            <h4 style="margin-top: 0; margin-bottom: 20px; font-weight: 500;">Top Selling Products</h4>
+            <div style="height: 300px; position: relative;">
+                <canvas id="topProductsChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- User Growth line chart -->
+        <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 24px; border-radius: 12px;">
+            <h4 style="margin-top: 0; margin-bottom: 20px; font-weight: 500;">User Signup Growth</h4>
+            <div style="height: 300px; position: relative;">
+                <canvas id="userGrowthChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Theme colors
+    const colors = {
+        blue: '#3E79F7',
+        green: '#00D284',
+        red: '#FF4D4F',
+        yellow: '#FFC107',
+        purple: '#9B5DE5',
+        muted: '#8E99AF',
+        border: '#232D45',
+        gridLines: 'rgba(35, 45, 69, 0.4)',
+        tooltipBg: '#141C30'
+    };
+
+    // Shared options
+    const chartDefaults = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                labels: { color: '#FFFFFF', font: { family: 'Inter' } }
+            }
+        }
+    };
+
+    // 1. Revenue Chart (Line)
+    const revCtx = document.getElementById('revenueChart').getContext('2d');
+    const revenueData = {{ revenue_trend|tojson }};
+    new Chart(revCtx, {
+        type: 'line',
+        data: {
+            labels: revenueData.labels,
+            datasets: [{
+                label: 'Revenue ($)',
+                data: revenueData.values,
+                borderColor: colors.green,
+                backgroundColor: 'rgba(0, 210, 132, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            ...chartDefaults,
+            scales: {
+                x: {
+                    grid: { color: colors.gridLines },
+                    ticks: { color: colors.muted }
+                },
+                y: {
+                    grid: { color: colors.gridLines },
+                    ticks: { color: colors.muted }
+                }
+            }
+        }
+    });
+
+    // 2. Category Chart (Doughnut)
+    const catCtx = document.getElementById('categoryChart').getContext('2d');
+    const catData = {{ category_data|tojson }};
+    new Chart(catCtx, {
+        type: 'doughnut',
+        data: {
+            labels: catData.labels.map(l => l.toUpperCase()),
+            datasets: [{
+                data: catData.values,
+                backgroundColor: [colors.blue, colors.green, colors.yellow, colors.purple],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            ...chartDefaults,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#FFFFFF', padding: 20 }
+                }
+            }
+        }
+    });
+
+    // 3. Top Products Chart (Bar)
+    const prodCtx = document.getElementById('topProductsChart').getContext('2d');
+    const topProdData = {{ top_products|tojson }};
+    new Chart(prodCtx, {
+        type: 'bar',
+        data: {
+            labels: topProdData.labels,
+            datasets: [{
+                label: 'Units Sold',
+                data: topProdData.values,
+                backgroundColor: colors.blue,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            ...chartDefaults,
+            indexAxis: 'y',
+            scales: {
+                x: {
+                    grid: { color: colors.gridLines },
+                    ticks: { color: colors.muted }
+                },
+                y: {
+                    grid: { display: false },
+                    ticks: { color: colors.muted }
+                }
+            }
+        }
+    });
+
+    // 4. User Growth Chart (Line)
+    const userCtx = document.getElementById('userGrowthChart').getContext('2d');
+    const userData = {{ user_growth|tojson }};
+    new Chart(userCtx, {
+        type: 'line',
+        data: {
+            labels: userData.labels,
+            datasets: [{
+                label: 'Cumulative Signups',
+                data: userData.values,
+                borderColor: colors.purple,
+                backgroundColor: 'rgba(155, 93, 229, 0.1)',
+                fill: true,
+                tension: 0.3,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            ...chartDefaults,
+            scales: {
+                x: {
+                    grid: { color: colors.gridLines },
+                    ticks: { color: colors.muted }
+                },
+                y: {
+                    grid: { color: colors.gridLines },
+                    ticks: { color: colors.muted }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

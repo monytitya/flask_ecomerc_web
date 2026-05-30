@@ -379,7 +379,12 @@ def tshirt():
             else:
                 cur.execute("INSERT INTO product_view(user_id, product_id) VALUES(%s, %s)", (uid, product_id))
                 mysql.connection.commit()
-        return render_template('view_product.html', x=x, tshirts=product)
+        # Query reviews
+        cur_rev = mysql.connection.cursor()
+        cur_rev.execute("SELECT * FROM reviews WHERE product_id=%s ORDER BY id DESC", (product_id,))
+        reviews = cur_rev.fetchall()
+        cur_rev.close()
+        return render_template('view_product.html', x=x, tshirts=product, reviews=reviews)
     elif 'order' in request.args:
         product_id = request.args['order']
         curso = mysql.connection.cursor()
@@ -431,14 +436,12 @@ def wallet():
 
         flash('Order successful', 'success')
         return render_template('wallet.html', wallet=products, form=form)
-    if 'view' in request.args:
-        q = request.args['view']
-        product_id = q
-        x = content_based_filtering(product_id)
-        curso = mysql.connection.cursor()
-        curso.execute("SELECT * FROM products WHERE id=%s", (q,))
-        products = curso.fetchall()
-        return render_template('view_product.html', x=x, tshirts=products)
+        # Query reviews
+        cur_rev = mysql.connection.cursor()
+        cur_rev.execute("SELECT * FROM reviews WHERE product_id=%s ORDER BY id DESC", (product_id,))
+        reviews = cur_rev.fetchall()
+        cur_rev.close()
+        return render_template('view_product.html', x=x, tshirts=products, reviews=reviews)
     elif 'order' in request.args:
         product_id = request.args['order']
         curso = mysql.connection.cursor()
@@ -491,14 +494,12 @@ def belt():
 
         flash('Order successful', 'success')
         return render_template('belt.html', belt=products, form=form)
-    if 'view' in request.args:
-        q = request.args['view']
-        product_id = q
-        x = content_based_filtering(product_id)
-        curso = mysql.connection.cursor()
-        curso.execute("SELECT * FROM products WHERE id=%s", (q,))
-        products = curso.fetchall()
-        return render_template('view_product.html', x=x, tshirts=products)
+        # Query reviews
+        cur_rev = mysql.connection.cursor()
+        cur_rev.execute("SELECT * FROM reviews WHERE product_id=%s ORDER BY id DESC", (product_id,))
+        reviews = cur_rev.fetchall()
+        cur_rev.close()
+        return render_template('view_product.html', x=x, tshirts=products, reviews=reviews)
     elif 'order' in request.args:
         product_id = request.args['order']
         curso = mysql.connection.cursor()
@@ -549,14 +550,12 @@ def shoes():
 
         flash('Order successful', 'success')
         return render_template('shoes.html', shoes=products, form=form)
-    if 'view' in request.args:
-        q = request.args['view']
-        product_id = q
-        x = content_based_filtering(product_id)
-        curso = mysql.connection.cursor()
-        curso.execute("SELECT * FROM products WHERE id=%s", (q,))
-        products = curso.fetchall()
-        return render_template('view_product.html', x=x, tshirts=products)
+        # Query reviews
+        cur_rev = mysql.connection.cursor()
+        cur_rev.execute("SELECT * FROM reviews WHERE product_id=%s ORDER BY id DESC", (product_id,))
+        reviews = cur_rev.fetchall()
+        cur_rev.close()
+        return render_template('view_product.html', x=x, tshirts=products, reviews=reviews)
     elif 'order' in request.args:
         product_id = request.args['order']
         curso = mysql.connection.cursor()
@@ -947,6 +946,208 @@ def developer():
             return render_template('developer.html', form=form, nothing=nothing)
     else:
         return render_template('developer.html', form=form)
+
+
+# --- REVIEW & MODERN DASHBOARD ROUTES ---
+
+@app.route('/add_review/<int:product_id>', methods=['POST'])
+@is_logged_in
+def add_review(product_id):
+    rating = request.form.get('rating')
+    comment = request.form.get('comment')
+    uid = session.get('uid')
+    reviewer_name = session.get('s_name', 'Customer')
+    
+    if rating and comment:
+        cur = mysql.connection.cursor()
+        cur.execute("INSERT INTO reviews(product_id, user_id, reviewer_name, rating, comment) VALUES(%s, %s, %s, %s, %s)",
+                    (product_id, uid, reviewer_name, rating, comment))
+        mysql.connection.commit()
+        cur.close()
+        flash('Review submitted successfully!', 'success')
+    else:
+        flash('Failed to submit review. All fields are required.', 'danger')
+        
+    cur = mysql.connection.cursor()
+    cur.execute("SELECT category FROM products WHERE id=%s", (product_id,))
+    prod = cur.fetchone()
+    cur.close()
+    if prod:
+        return redirect(url_for(prod['category'], view=product_id))
+    return redirect(url_for('index'))
+
+
+@app.route('/admin_products')
+@is_admin_logged_in
+def admin_products():
+    cur = mysql.connection.cursor()
+    cur.execute("SELECT * FROM products ORDER BY id DESC")
+    products = cur.fetchall()
+    total_products = len(products)
+    cur.close()
+    return render_template('pages/all_products.html', products=products, total_products=total_products)
+
+
+@app.route('/admin_delete_product/<int:id>')
+@is_admin_logged_in
+def admin_delete_product(id):
+    cur = mysql.connection.cursor()
+    cur.execute("DELETE FROM product_level WHERE product_id=%s", (id,))
+    cur.execute("DELETE FROM product_view WHERE product_id=%s", (id,))
+    cur.execute("DELETE FROM reviews WHERE product_id=%s", (id,))
+    cur.execute("DELETE FROM products WHERE id=%s", (id,))
+    mysql.connection.commit()
+    cur.close()
+    flash('Product deleted successfully!', 'success')
+    return redirect(url_for('admin_products'))
+
+
+@app.route('/admin_statistics')
+@is_admin_logged_in
+def admin_statistics():
+    cur = mysql.connection.cursor()
+    
+    cur.execute("""
+        SELECT SUM(orders.quantity * products.price) as revenue, SUM(orders.quantity) as units_sold
+        FROM orders
+        JOIN products ON orders.pid = products.id
+    """)
+    stats = cur.fetchone()
+    total_revenue = stats['revenue'] if stats and stats['revenue'] else 0
+    total_units_sold = stats['units_sold'] if stats and stats['units_sold'] else 0
+    
+    cur.execute("SELECT COUNT(id) as count FROM orders")
+    tx_count_res = cur.fetchone()
+    total_txs = tx_count_res['count'] if tx_count_res else 0
+    
+    avg_order_value = round(total_revenue / total_txs, 2) if total_txs > 0 else 0
+    
+    cur.execute("""
+        SELECT DATE_FORMAT(odate, '%Y-%m-%d') as date_label, SUM(orders.quantity * products.price) as daily_revenue
+        FROM orders
+        JOIN products ON orders.pid = products.id
+        GROUP BY DATE_FORMAT(odate, '%Y-%m-%d')
+        ORDER BY date_label ASC
+        LIMIT 30
+    """)
+    trend_rows = cur.fetchall()
+    revenue_trend = {
+        'labels': [row['date_label'] for row in trend_rows] if trend_rows else ["No Data"],
+        'values': [float(row['daily_revenue']) for row in trend_rows] if trend_rows else [0.0]
+    }
+    
+    cur.execute("""
+        SELECT products.category, SUM(orders.quantity) as qty
+        FROM orders
+        JOIN products ON orders.pid = products.id
+        GROUP BY products.category
+    """)
+    cat_rows = cur.fetchall()
+    category_data = {
+        'labels': [row['category'] for row in cat_rows] if cat_rows else ["tshirt", "wallet", "belt", "shoes"],
+        'values': [int(row['qty']) for row in cat_rows] if cat_rows else [0, 0, 0, 0]
+    }
+    
+    cur.execute("""
+        SELECT products.pName, SUM(orders.quantity) as qty
+        FROM orders
+        JOIN products ON orders.pid = products.id
+        GROUP BY products.id
+        ORDER BY qty DESC
+        LIMIT 5
+    """)
+    top_rows = cur.fetchall()
+    top_products = {
+        'labels': [row['pName'] for row in top_rows] if top_rows else ["No Products"],
+        'values': [int(row['qty']) for row in top_rows] if top_rows else [0]
+    }
+    
+    cur.execute("""
+        SELECT DATE_FORMAT(reg_time, '%Y-%m-%d') as reg_date, COUNT(id) as count
+        FROM users
+        GROUP BY DATE_FORMAT(reg_time, '%Y-%m-%d')
+        ORDER BY reg_date ASC
+    """)
+    signup_rows = cur.fetchall()
+    signup_labels = []
+    signup_values = []
+    cumulative = 0
+    for row in signup_rows:
+        signup_labels.append(row['reg_date'])
+        cumulative += row['count']
+        signup_values.append(cumulative)
+        
+    user_growth = {
+        'labels': signup_labels if signup_labels else ["No Signups"],
+        'values': signup_values if signup_values else [0]
+    }
+    
+    cur.close()
+    return render_template(
+        'pages/statistics.html',
+        total_revenue=total_revenue,
+        avg_order_value=avg_order_value,
+        total_units_sold=total_units_sold,
+        revenue_trend=revenue_trend,
+        category_data=category_data,
+        top_products=top_products,
+        user_growth=user_growth
+    )
+
+
+@app.route('/admin_transactions')
+@is_admin_logged_in
+def admin_transactions():
+    cur = mysql.connection.cursor()
+    cur.execute("""
+        SELECT orders.*, products.pName, products.price, products.category
+        FROM orders
+        LEFT JOIN products ON orders.pid = products.id
+        ORDER BY orders.id DESC
+    """)
+    txs = cur.fetchall()
+    total_txs = len(txs)
+    
+    total_revenue = 0
+    for tx in txs:
+        if tx['price']:
+            total_revenue += tx['price'] * tx['quantity']
+            
+    cur.close()
+    return render_template('pages/transactions.html', txs=txs, total_txs=total_txs, total_revenue=total_revenue)
+
+
+@app.route('/admin_reviews')
+@is_admin_logged_in
+def admin_reviews():
+    cur = mysql.connection.cursor()
+    cur.execute("""
+        SELECT reviews.*, products.pName
+        FROM reviews
+        LEFT JOIN products ON reviews.product_id = products.id
+        ORDER BY reviews.id DESC
+    """)
+    reviews = cur.fetchall()
+    total_reviews = len(reviews)
+    
+    avg_rating = 0
+    if total_reviews > 0:
+        total_stars = sum(rev['rating'] for rev in reviews)
+        avg_rating = round(total_stars / total_reviews, 1)
+        
+    cur.close()
+    return render_template('pages/reviews.html', reviews=reviews, total_reviews=total_reviews, avg_rating=avg_rating)
+
+
+@app.route('/admin_delete_review/<int:id>')
+@is_admin_logged_in
+def admin_delete_review(id):
+    cur = mysql.connection.cursor()
+    cur.execute("DELETE FROM reviews WHERE id=%s", (id,))
+    mysql.connection.commit()
+    cur.close()
+    flash('Review deleted successfully!', 'success')
+    return redirect(url_for('admin_reviews'))
 
 
 if __name__ == '__main__':

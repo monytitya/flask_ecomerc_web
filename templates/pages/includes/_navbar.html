@@ -11,7 +11,7 @@
             </a>
         </li>
         <li>
-            <a href="/admin_add_product" class="{% if request.path == '/admin_add_product' %}active{% endif %}">
+            <a href="/admin_products" class="{% if request.path == '/admin_products' or request.path == '/admin_add_product' or request.path == '/edit_product' %}active{% endif %}">
                 <i class="fa fa-cube fa-fw"></i> Products
             </a>
         </li>
@@ -21,12 +21,12 @@
             </a>
         </li>
         <li>
-            <a href="#" class="">
+            <a href="/admin_statistics" class="{% if request.path == '/admin_statistics' %}active{% endif %}">
                 <i class="fa fa-bar-chart fa-fw"></i> Statistics
             </a>
         </li>
         <li>
-            <a href="#" class="">
+            <a href="/admin_reviews" class="{% if request.path == '/admin_reviews' %}active{% endif %}">
                 <i class="fa fa-star fa-fw"></i> Reviews
             </a>
         </li>
@@ -36,7 +36,7 @@
             </a>
         </li>
         <li>
-            <a href="#" class="">
+            <a href="/admin_transactions" class="{% if request.path == '/admin_transactions' %}active{% endif %}">
                 <i class="fa fa-exchange fa-fw"></i> Transactions
             </a>
         </li>

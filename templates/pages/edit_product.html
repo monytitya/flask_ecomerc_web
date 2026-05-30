@@ -1,222 +1,194 @@
 {% extends 'pages/layout.html' %}
 {% block body %}
-<div id="page-wrapper">
-    <div class="row">
-        <div class="col-lg-12">
-            <h1 class="page-header">Edit Product</h1>
-            {% include 'includes/_flashmsg.html' %}
-        </div>
-        <!-- /.col-lg-12 -->
-    </div>
-    <!-- /.row -->
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="panel panel-default">
-                <div class="panel-body">
-                    <div class="row">
-                        <div class="col-lg-6">
-                            {% for product in product%}
-                            <form role="form" enctype=multipart/form-data class="" action="/edit_product?id={{product.id}}"
-                                  method="post">
-                                <div class="form-group">
-                                    <label>Product Name</label>
-                                    <input class="form-control" required="required" name="name" value="{{product.pName}}" placeholder="Enter name">
-                                </div>
-                                <div class="form-group">
-                                    <label>Price</label>
-                                    <input class="form-control" required="required" name="price" value="{{product.price}}" placeholder="Enter price">
-                                </div>
-                                <div class="form-group">
-                                    <label>Description</label>
-                                    <textarea class="form-control" required="required" name="description" rows="3"
-                                              placeholder="Write product description">{{product.description}}</textarea>
-                                </div>
-                                <div class="form-group">
-                                    <label>Available</label>
-                                    <input class="form-control" required="required" value="{{product.available}}" name="available" placeholder="Available">
-                                </div>
-                                <div class="form-group">
-                                    <label>Category</label>
-                                    <select class="form-control" id="category_id" onchange="populateList();"
-                                            name="category">
-                                        {% if product.category == 'tshirt' %}
-                                        <option value="tshirt" selected>T-Shirt</option>
-                                        {% else %}
-                                        <option value="tshirt">T-Shirt</option>
-                                        {% endif %}
-                                        {% if product.category == 'wallet' %}
-                                        <option value="wallet" selected>Wallet</option>
-                                        {% else %}
-                                        <option value="wallet">Wallet</option>
-                                        {% endif %}
-                                        {% if product.category == 'belt' %}
-                                        <option value="belt" selected>Belt</option>
-                                        {% else %}
-                                        <option value="belt">Belt</option>
-                                        {% endif %}
-                                        {% if product.category == 'shoes' %}
-                                        <option value="shoes" selected>Shoes</option>
-                                        {% else %}
-                                        <option value="shoes">Shoes</option>
-                                        {% endif %}
-                                    </select>
-                                </div>
-                                {% for product_level in product_level %}
-                                <div class="form-group level-container">
-                                    {% if product.category == 'tshirt' %}
-                                    <label>level for T-shirt</label>
-                                    <div class="form-group">
-                                        <label class="checkbox-inline active">
-                                            {% if product_level.v_shape == 'yes' %}
-                                            <input type="checkbox" checked name="tshirt" value="v_shape">V-Shape
-                                            {% else%}
-                                            <input type="checkbox" name="tshirt" value="v_shape">V-Shape
-                                            {% endif %}
-                                        </label>
-                                        <label class="checkbox-inline">
-                                            {% if product_level.polo == 'yes' %}
-                                            <input type="checkbox" checked name="tshirt" value="polo">Polo T-shirt
-                                            {% else%}
-                                            <input type="checkbox" name="tshirt" value="polo">Polo T-shirt
-                                            {% endif %}
-                                        </label>
-                                        <label class="checkbox-inline">
-                                            {% if product_level.clean_text == 'yes' %}
-                                            <input type="checkbox" checked name="tshirt" value="clean_text">Clean Text
-                                            {% else%}
-                                            <input type="checkbox" name="tshirt" value="clean_text">Clean Text
-                                            {% endif %}
-                                        </label>
-                                        <label class="checkbox-inline">
-                                            {% if product_level.design == 'yes' %}
-                                            <input type="checkbox" checked name="tshirt" value="design">Colorful Design
-                                            {% else%}
-                                            <input type="checkbox" name="tshirt" value="design">Colorful Design
-                                            {% endif %}
-                                        </label>
-                                    </div>
-                                    {% endif %}
-                                    {% if product.category == 'wallet' %}
-                                    <label>Level for Wallet</label>
-                                    <div class="form-group">
-                                        <label class="checkbox-inline">
-                                            {% if product_level.chain == 'yes' %}
-                                            <input type="checkbox" checked name="wallet" value="chain">Chain
-                                            {% else%}
-                                            <input type="checkbox" name="wallet" value="chain">Chain
-                                            {% endif %}
-                                        </label>
-                                        <label class="checkbox-inline">
-                                            {% if product_level.leather == 'yes' %}
-                                            <input type="checkbox" checked name="wallet" value="leather">Leather
-                                            {% else%}
-                                            <input type="checkbox" name="wallet" value="leather">Leather
-                                            {% endif %}
-                                        </label>
-                                        <label class="checkbox-inline">
-                                            {% if product_level.design == 'yes' %}
-                                            <input type="checkbox" checked name="wallet" value="design">Design
-                                            {% else%}
-                                            <input type="checkbox" name="wallet" value="design">Design
-                                            {% endif %}
-                                        </label>
-                                    </div>
-                                    {% endif %}
-                                    {% if product.category == 'belt' %}
-                                    <label>Level for Belt</label>
-                                    <div class="form-group">
-                                        <label class="checkbox-inline">
-                                            {% if product_level.leather == 'yes' %}
-                                            <input type="checkbox" checked name="belt" value="leather">Leather
-                                            {% else%}
-                                            <input type="checkbox" name="belt" value="leather">Leather
-                                            {% endif %}
-                                        </label>
-                                        <label class="checkbox-inline">
-                                            {% if product_level.hook == 'yes' %}
-                                            <input type="checkbox" checked name="belt" value="hook">Hook
-                                            {% else%}
-                                            <input type="checkbox" name="belt" value="hook">Hook
-                                            {% endif %}
-                                        </label>
-                                        <label class="checkbox-inline">
-                                            {% if product_level.color == 'yes' %}
-                                            <input type="checkbox" checked name="belt" value="color">Color
-                                            {% else%}
-                                            <input type="checkbox" name="belt" value="color">Color
-                                            {% endif %}
-                                        </label>
-                                        <label class="checkbox-inline">
-                                            {% if product_level.design == 'yes' %}
-                                            <input type="checkbox" checked name="belt" value="design">Design
-                                            {% else%}
-                                            <input type="checkbox" name="belt" value="design">Design
-                                            {% endif %}
-                                        </label>
-                                    </div>
-                                    {% endif %}
-                                    {% if product.category == 'shoes' %}
-                                    <label>Level for Shoes</label>
-                                    <div class="form-group">
-                                        <label class="checkbox-inline">
-                                            {% if product_level.formal == 'yes' %}
-                                            <input type="checkbox" checked name="shoes" value="formal">Formal
-                                            {% else%}
-                                            <input type="checkbox" name="shoes" value="formal">Formal
-                                            {% endif %}
-                                        </label>
-                                        <label class="checkbox-inline">
-                                            {% if product_level.converse == 'yes' %}
-                                            <input type="checkbox" checked name="shoes" value="converse">Converse
-                                            {% else%}
-                                            <input type="checkbox" name="shoes" value="converse">Converse
-                                            {% endif %}
-                                        </label>
-                                        <label class="checkbox-inline">
-                                            {% if product_level.loafer == 'yes' %}
-                                            <input type="checkbox" checked name="shoes" value="loafer">Loafer
-                                            {% else%}
-                                            <input type="checkbox" name="shoes" value="loafer">Loafer
-                                            {% endif %}
-                                        </label>
-                                        <label class="checkbox-inline">
-                                            {% if product_level.leather == 'yes' %}
-                                            <input type="checkbox" name="shoes" checked value="leather">Leather
-                                            {% else%}
-                                            <input type="checkbox" name="shoes" value="leather">Leather
-                                            {% endif %}
-                                        </label>
-                                    </div>
-                                    {% endif %}
-                                </div>
-                                {% endfor %}
-                                <div class="form-group">
-                                    <label>Item</label>
-                                    <input class="form-control" required="required" name="item" value="{{product.item}}" placeholder="Ex: watch/shoes">
-                                </div>
-                                <div class="form-group">
-                                    <label>Product Code</label>
-                                    <input class="form-control" required="required" value="{{product.pCode}}" name="code" placeholder="Enter code">
-                                </div>
-                                <div class="form-group">
-                                    <label>Add Image</label>
-                                    <input type="file" name="picture">
-                                </div>
-                                <button type="submit" class="btn btn-default">Submit Button</button>
-                            </form>
-                            {% endfor %}
-                        </div>
-                        <!-- /.col-lg-6 (nested) -->
-                    </div>
-                    <!-- /.row (nested) -->
-                </div>
-                <!-- /.panel-body -->
-            </div>
-            <!-- /.panel -->
-        </div>
-        <!-- /.col-lg-12 -->
-    </div>
-    <!-- /.row -->
+<div class="page-header">
+    <h1 class="page-title">Edit Product</h1>
+    {% include 'includes/_flashmsg.html' %}
 </div>
-<!-- /#page-wrapper -->
+
+<div class="data-table-container">
+    <div class="form-container" style="max-width: 900px; margin: 0 auto;">
+        {% for prod in product %}
+        <form role="form" enctype="multipart/form-data" action="/edit_product?id={{ prod.id }}" method="post">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div class="form-group">
+                    <label for="name">Product Name</label>
+                    <input class="form-control" required="required" id="name" name="name" value="{{ prod.pName }}" placeholder="Enter product name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="price">Price ($)</label>
+                    <input class="form-control" required="required" type="number" step="any" id="price" name="price" value="{{ prod.price }}" placeholder="Enter price">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Product Description</label>
+                <textarea class="form-control" required="required" id="description" name="description" rows="4" placeholder="Write product description...">{{ prod.description }}</textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div class="form-group">
+                    <label for="available">Available Stock (Units)</label>
+                    <input class="form-control" required="required" type="number" id="available" name="available" value="{{ prod.available }}" placeholder="Quantity in stock">
+                </div>
+                
+                <div class="form-group">
+                    <label for="category_id">Category</label>
+                    <select class="form-control" id="category_id" name="category" onchange="toggleCategoryLevels();">
+                        <option value="tshirt" {% if prod.category == 'tshirt' %}selected{% endif %}>T-Shirt</option>
+                        <option value="wallet" {% if prod.category == 'wallet' %}selected{% endif %}>Wallet</option>
+                        <option value="belt" {% if prod.category == 'belt' %}selected{% endif %}>Belt</option>
+                        <option value="shoes" {% if prod.category == 'shoes' %}selected{% endif %}>Shoes</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Dynamic Attribute Levels Grid -->
+            {% for prod_level in product_level %}
+            <div class="form-group" style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color);">
+                <label style="color: var(--accent-blue); margin-bottom: 12px;">Product Attribute Levels</label>
+                
+                <!-- Tshirt Levels -->
+                <div id="tshirt-levels" class="category-levels-group">
+                    <label style="font-size: 11px; margin-bottom: 8px;">T-Shirt Attributes</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="tshirt" value="v_shape" {% if prod_level.v_shape == 'yes' %}checked{% endif %}> V-Shape
+                        </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="tshirt" value="polo" {% if prod_level.polo == 'yes' %}checked{% endif %}> Polo T-shirt
+                        </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="tshirt" value="clean_text" {% if prod_level.clean_text == 'yes' %}checked{% endif %}> Clean Text
+                        </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="tshirt" value="design" {% if prod_level.design == 'yes' %}checked{% endif %}> Colorful Design
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Wallet Levels -->
+                <div id="wallet-levels" class="category-levels-group" style="display: none;">
+                    <label style="font-size: 11px; margin-bottom: 8px;">Wallet Attributes</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="wallet" value="chain" {% if prod_level.chain == 'yes' %}checked{% endif %}> Chain
+                        </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="wallet" value="leather" {% if prod_level.leather == 'yes' %}checked{% endif %}> Leather
+                        </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="wallet" value="design" {% if prod_level.design == 'yes' %}checked{% endif %}> Design
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Belt Levels -->
+                <div id="belt-levels" class="category-levels-group" style="display: none;">
+                    <label style="font-size: 11px; margin-bottom: 8px;">Belt Attributes</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="belt" value="leather" {% if prod_level.leather == 'yes' %}checked{% endif %}> Leather
+                        </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="belt" value="hook" {% if prod_level.hook == 'yes' %}checked{% endif %}> Hook
+                        </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="belt" value="color" {% if prod_level.color == 'yes' %}checked{% endif %}> Color
+                        </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="belt" value="design" {% if prod_level.design == 'yes' %}checked{% endif %}> Design
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Shoes Levels -->
+                <div id="shoes-levels" class="category-levels-group" style="display: none;">
+                    <label style="font-size: 11px; margin-bottom: 8px;">Shoes Attributes</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="shoes" value="formal" {% if prod_level.formal == 'yes' %}checked{% endif %}> Formal
+                        </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="shoes" value="converse" {% if prod_level.converse == 'yes' %}checked{% endif %}> Converse
+                        </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="shoes" value="loafer" {% if prod_level.loafer == 'yes' %}checked{% endif %}> Loafer
+                        </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="shoes" value="leather" {% if prod_level.leather == 'yes' %}checked{% endif %}> Leather
+                        </label>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div class="form-group">
+                    <label for="item">Item Subtype</label>
+                    <input class="form-control" required="required" id="item" name="item" value="{{ prod.item }}" placeholder="Ex: graphic/classic">
+                </div>
+                
+                <div class="form-group">
+                    <label for="code">Product Code (SKU)</label>
+                    <input class="form-control" required="required" id="code" name="code" value="{{ prod.pCode }}" placeholder="Enter product code">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Product Image</label>
+                <div style="display: flex; gap: 24px; align-items: center; margin-bottom: 16px;">
+                    {% if prod.picture %}
+                        <img src="/static/image/product/{{ prod.category }}/{{ prod.picture }}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-color); background-color: #FFF;" onerror="this.src='https://via.placeholder.com/80';">
+                        <div>
+                            <div style="font-size: 13px; color: var(--text-muted);">Current Image</div>
+                            <div style="font-weight: 500; font-size: 14px;">{{ prod.picture }}</div>
+                        </div>
+                    {% else %}
+                        <div style="width: 80px; height: 80px; border-radius: 8px; background-color: #333; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-muted);">No image</div>
+                    {% endif %}
+                </div>
+                
+                <div style="border: 2px dashed var(--border-color); border-radius: 8px; padding: 20px; text-align: center; background-color: #0A0F1D; position: relative;">
+                    <i class="fa fa-cloud-upload" style="font-size: 32px; color: var(--text-muted); margin-bottom: 8px;"></i>
+                    <div style="font-size: 14px; margin-bottom: 8px;">Upload a new image to replace (optional)</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Supports PNG, JPG, JPEG</div>
+                    <input type="file" name="picture" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 16px; justify-content: flex-end; margin-top: 32px;">
+                <a href="/admin_products" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save Changes</button>
+            </div>
+        </form>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function toggleCategoryLevels() {
+    var cat = document.getElementById("category_id").value;
+    
+    // Hide all
+    document.getElementById("tshirt-levels").style.display = "none";
+    document.getElementById("wallet-levels").style.display = "none";
+    document.getElementById("belt-levels").style.display = "none";
+    document.getElementById("shoes-levels").style.display = "none";
+    
+    // Show selected
+    if (cat === "tshirt") {
+        document.getElementById("tshirt-levels").style.display = "block";
+    } else if (cat === "wallet") {
+        document.getElementById("wallet-levels").style.display = "block";
+    } else if (cat === "belt") {
+        document.getElementById("belt-levels").style.display = "block";
+    } else if (cat === "shoes") {
+        document.getElementById("shoes-levels").style.display = "block";
+    }
+}
+// Run once on load to ensure proper setup
+window.onload = toggleCategoryLevels;
+</script>
 {% endblock %}
