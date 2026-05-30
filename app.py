@@ -8,7 +8,7 @@ import timeit
 import datetime
 from flask_mail import Mail, Message
 import os
-from wtforms.fields.html5 import EmailField
+from wtforms.fields import EmailField
 
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
@@ -18,10 +18,11 @@ configure_uploads(app, photos)
 
 # Config MySQL
 mysql = MySQL()
-app.config['MYSQL_HOST'] = '127.0.0.1'
-app.config['MYSQL_USER'] = 'nur'
-app.config['MYSQL_PASSWORD'] = 'secret'
-app.config['MYSQL_DB'] = 'menshut'
+app.config['MYSQL_HOST'] = 'localhost'
+app.config['MYSQL_USER'] = 'root'
+app.config['MYSQL_PASSWORD'] = 'mony2024**2000'
+app.config['MYSQL_DB'] = 'ecomerc_flask'
+app.config['MYSQL_PORT'] = 3308
 app.config['MYSQL_CURSORCLASS'] = 'DictCursor'
 
 # Initialize the app for use with this MySQL class
@@ -633,7 +634,7 @@ def admin():
 def orders():
     curso = mysql.connection.cursor()
     num_rows = curso.execute("SELECT * FROM products")
-    order_rows = curso.execute("SELECT * FROM orders")
+    order_rows = curso.execute("SELECT orders.*, products.pName, products.picture, products.category, products.price, products.pCode FROM orders LEFT JOIN products ON orders.pid = products.id ORDER BY orders.id DESC")
     result = curso.fetchall()
     users_rows = curso.execute("SELECT * FROM users")
     return render_template('pages/all_orders.html', result=result, row=num_rows, order_rows=order_rows,

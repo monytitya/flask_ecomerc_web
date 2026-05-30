@@ -1,22 +1,117 @@
-<html>
-    <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Mens Hut</title>
-        <meta charset="utf-8">
-        <link rel="icon" href="{{ url_for('static', filename='image/other/logo_icon.png') }}" type="image/x-icon">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css">
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js"></script>
-        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js"></script>
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    </head>
-    <body style="background-image: url({{ url_for('static', filename='image/') }}); margin-top: 57px">
-        {% include 'includes/_navbar.html' %}
-        <div class="container">
-            {% block body %}  {% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mens Hut - Online Shop</title>
+    <link rel="icon" href="{{ url_for('static', filename='image/other/logo_icon.png') }}" type="image/x-icon">
+    
+    <!-- Bootstrap & FontAwesome -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/storefront.css') }}">
+    
+    <!-- Scripts -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js"></script>
+</head>
+<body>
+
+    <!-- Top Utility Bar -->
+    <div class="top-bar">
+        <div class="top-bar-inner">
+            <div class="top-bar-left">
+                <a href="#"><i class="fa fa-gift"></i> Gift Certificates</a>
+            </div>
+            <div class="top-bar-right">
+                <a href="#">ENG <i class="fa fa-caret-down"></i></a>
+                {% if 'logged_in' in session %}
+                    <a href="/out"><i class="fa fa-sign-out"></i> Logout</a>
+                {% else %}
+                    <a href="/login"><i class="fa fa-user"></i> My account</a>
+                {% endif %}
+            </div>
         </div>
-        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.2/js/bootstrap.min.js"></script>
-    </body>
-    {% include 'includes/_footer.html' %}
+    </div>
+
+    <!-- Main Header -->
+    <header class="main-header">
+        <div class="main-header-inner">
+            <div class="logo-container">
+                <div class="logo-icon"><i class="fa fa-shopping-cart"></i></div>
+                <div class="logo-text">ONLINE SHOP</div>
+            </div>
+            
+            <div class="search-wrapper">
+                <input type="text" class="search-input" placeholder="Search Your Product">
+                <button class="search-btn">SEARCH</button>
+            </div>
+            
+            <div class="header-contact">
+                <i class="fa fa-phone-square"></i>
+                <div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Help Center</div>
+                    <div style="font-weight: 500;">+01837423567</div>
+                </div>
+            </div>
+            
+            <div class="header-cart">
+                <i class="fa fa-shopping-cart"></i>
+                <div class="cart-badge">2</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Navigation -->
+    {% include 'includes/_navbar.html' %}
+
+    <!-- Page Content -->
+    {% block body %} {% endblock %}
+
+    <!-- Footer -->
+    <footer class="main-footer mt-5">
+        <div class="footer-inner">
+            <div class="footer-col">
+                <h4>OUR SERVICES</h4>
+                <ul>
+                    <li><a href="#">Hone Your Skills And Expand</a></li>
+                    <li><a href="#">Your Knowledge With Online</a></li>
+                    <li><a href="#">Courses. You'll Be Able To</a></li>
+                    <li><a href="#">Offer More Services</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Information</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Shop</a></li>
+                    <li><a href="#">Term & Condition</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>My Account</h4>
+                <ul>
+                    <li><a href="#">Order History</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Our Work</a></li>
+                    <li><a href="#">Services</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <ul>
+                    <li><a href="#" style="color: var(--text-muted);">Nabogram Road,</a></li>
+                    <li><a href="#" style="color: var(--text-muted);">Barishal,</a></li>
+                    <li><a href="#" style="color: var(--text-muted);">Bangladesh</a></li>
+                    <li><a href="#" style="color: var(--text-muted);">+0948433213-53</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+</body>
 </html>

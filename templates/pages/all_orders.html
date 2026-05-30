@@ -1,138 +1,146 @@
 {% extends 'pages/layout.html' %}
 {% block body %}
-<div id="page-wrapper">
-    <div class="row">
-        <div class="col-lg-12">
-            <h1 class="page-header">Dashboard</h1>
-            {% include 'includes/_flashmsg.html' %}
+<div class="page-header">
+    <h1 class="page-title">Orders</h1>
+    <div style="display: flex; gap: 16px; align-items: center;">
+        <span style="color: var(--text-muted); font-size: 13px;">Data Refreshed <i class="fa fa-refresh"></i></span>
+        <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: 8px; font-size: 13px;">
+            September 28, 2023 12:35 PM
         </div>
-        <!-- /.col-lg-12 -->
     </div>
-    <!-- /.row -->
-    <div class="row">
-        <div class="col-lg-4 col-md-6">
-            <div class="panel panel-primary">
-                <div class="panel-heading">
-                    <div class="row">
-                        <div class="col-xs-3">
-                            <i class="fa fa-list-ul fa-5x"></i>
-                        </div>
-                        <div class="col-xs-9 text-right">
-                            <div class="huge">{{row}}</div>
-                            <div>All Product</div>
-                        </div>
-                    </div>
-                </div>
-                <a href="/admin">
-                    <div class="panel-footer">
-                        <span class="pull-left">View Details</span>
-                        <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-                        <div class="clearfix"></div>
-                    </div>
-                </a>
+</div>
+
+<!-- Metrics Cards -->
+<div class="metrics-grid">
+    <div class="metric-card wide">
+        <div class="metric-title">Average Rate (%)</div>
+        <div style="margin-top: 24px;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px;">
+                <span>Product Views</span>
+                <span>87%</span>
             </div>
-        </div>
-        <div class="col-lg-4 col-md-6">
-            <div class="panel panel-green">
-                <div class="panel-heading">
-                    <div class="row">
-                        <div class="col-xs-3">
-                            <i class="fa fa-tasks fa-5x"></i>
-                        </div>
-                        <div class="col-xs-9 text-right">
-                            <div class="huge">{{users_rows}}</div>
-                            <div>All Users</div>
-                        </div>
-                    </div>
-                </div>
-                <a href="/users">
-                    <div class="panel-footer">
-                        <span class="pull-left">View Details</span>
-                        <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-                        <div class="clearfix"></div>
-                    </div>
-                </a>
+            <div style="height: 6px; background-color: rgba(255,255,255,0.1); border-radius: 4px; margin-bottom: 20px;">
+                <div style="width: 87%; height: 100%; background-color: #A3B1C6; border-radius: 4px;"></div>
             </div>
-        </div>
-        <div class="col-lg-4 col-md-6">
-            <div class="panel panel-yellow">
-                <div class="panel-heading">
-                    <div class="row">
-                        <div class="col-xs-3">
-                            <i class="fa fa-shopping-cart fa-5x"></i>
-                        </div>
-                        <div class="col-xs-9 text-right">
-                            <div class="huge">{{order_rows}}</div>
-                            <div>All Orders</div>
-                        </div>
-                    </div>
-                </div>
-                <a href="/orders">
-                    <div class="panel-footer">
-                        <span class="pull-left">View Details</span>
-                        <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-                        <div class="clearfix"></div>
-                    </div>
-                </a>
+            
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px;">
+                <span>Cart Abandonment Rate</span>
+                <span>23%</span>
+            </div>
+            <div style="height: 6px; background-color: rgba(255,255,255,0.1); border-radius: 4px;">
+                <div style="width: 23%; height: 100%; background-color: #A3B1C6; border-radius: 4px;"></div>
             </div>
         </div>
     </div>
-    <!-- /.row -->
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="panel panel-default my-4">
-                <div class="panel-heading">
-                    <i class="fa fa-bar-chart-o fa-fw"></i>All Orders
-                </div>
-                <!-- /.panel-heading -->
-                <div class="panel-body">
-                    <div class="row">
-                        <div class="col-lg-12">
-                            {% if result %}
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-hover table-striped">
-                                    <thead>
-                                    <tr>
-                                        <th>Id</th>
-                                        <th>User Id</th>
-                                        <th>Name</th>
-                                        <th>Product Id</th>
-                                        <th>Quantity</th>
-                                        <th>Order Place</th>
-                                        <th>Mobile</th>
-                                        <th>Order Date</th>
-                                        <th>Delivery Date</th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    {% for product in result %}
-                                    <tr>
-                                        <td>{{product.id}}</td>
-                                        <td>{{product.uid}}</td>
-                                        <td>{{product.ofname}}</td>
-                                        <td>{{product.pid}}</td>
-                                        <td>{{product.quantity}}</td>
-                                        <td>{{product.oplace}}</td>
-                                        <td>{{product.mobile}}</td>
-                                        <td>{{product.odate}}</td>
-                                        <td>{{product.ddate}}</td>
-                                    </tr>
-                                    {% endfor%}
-                                    </tbody>
-                                </table>
-                            </div>
-                            {% else %}
-                            <h3>No orders found</h3>
-                            {% endif %}
-                            <!-- /.table-responsive -->
-                        </div>
-                    </div>
-                    <!-- /.row -->
-                </div>
-                <!-- /.panel-body -->
-            </div>
+    
+    <div class="metric-card">
+        <i class="fa fa-check-square" style="color: var(--accent-blue); font-size: 24px; margin-bottom: 16px; background: rgba(62, 121, 247, 0.1); padding: 8px; border-radius: 8px;"></i>
+        <div class="metric-title">Total Orders</div>
+        <div class="metric-value">{{ order_rows }}</div>
+    </div>
+    
+    <div class="metric-card">
+        <i class="fa fa-list-ul" style="color: var(--status-confirmed); font-size: 24px; margin-bottom: 16px; background: rgba(0, 210, 132, 0.1); padding: 8px; border-radius: 8px;"></i>
+        <div class="metric-title">Total Products</div>
+        <div class="metric-value">{{ row }}</div>
+    </div>
+    
+    <div class="metric-card">
+        <i class="fa fa-users" style="color: var(--status-canceled); font-size: 24px; margin-bottom: 16px; background: rgba(255, 77, 79, 0.1); padding: 8px; border-radius: 8px;"></i>
+        <div class="metric-title">Total Users</div>
+        <div class="metric-value">{{ users_rows }}</div>
+    </div>
+</div>
+
+<!-- Data Table -->
+<div class="data-table-container">
+    <div style="display: flex; gap: 16px; margin-bottom: 24px;">
+        <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: 8px; font-size: 13px; color: var(--accent-blue);">
+            08/12/2023 - 08/24/2023 <i class="fa fa-calendar" style="margin-left: 8px;"></i>
+        </div>
+        <div style="margin-left: auto; display: flex; gap: 16px;">
+            <select style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: 8px; font-size: 13px; color: var(--text-main); outline: none;">
+                <option>Product Category</option>
+            </select>
+            <select style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: 8px; font-size: 13px; color: var(--text-main); outline: none;">
+                <option>Sort by: Best Seller</option>
+            </select>
         </div>
     </div>
-    <!-- /.row -->
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th># Order</th>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Category</th>
+                <th>Payment</th>
+                <th>Order Status</th>
+                <th>Rate</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in result %}
+            <tr>
+                <td style="color: var(--accent-blue); font-weight: 600;">#{{ item.id }}</td>
+                <td>
+                    <div class="product-info">
+                        {% if item.picture %}
+                            <img src="/static/image/product/{{ item.category }}/{{ item.picture }}" class="product-img" onerror="this.src='https://via.placeholder.com/48';">
+                        {% else %}
+                            <div class="product-img" style="background-color: #333;"></div>
+                        {% endif %}
+                        <div class="product-details">
+                            <div class="name">{{ item.pName if item.pName else 'Unknown Product' }}</div>
+                            <div class="price">Regular Price: ${{ item.price }}</div>
+                            <div class="price">Sale Price: ${{ item.price }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td style="color: var(--text-muted); font-size: 13px;">{{ item.pCode if item.pCode else 'N/A' }}</td>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <i class="fa fa-tag" style="color: var(--accent-blue);"></i> {{ item.category|capitalize if item.category else 'Misc' }}
+                    </div>
+                </td>
+                <td>
+                    <div style="font-weight: 600;">${{ (item.price * item.quantity) if item.price else 0 }}</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Fully Paid</div>
+                </td>
+                <td>
+                    {% if item.dstatus == 'yes' %}
+                        <span class="status-badge status-completed">COMPLETED</span>
+                    {% else %}
+                        <span class="status-badge status-confirmed">CONFIRMED</span>
+                    {% endif %}
+                </td>
+                <td style="color: #FFC107;">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </td>
+                <td style="color: var(--accent-blue); cursor: pointer;">
+                    <i class="fa fa-edit" style="margin-right: 12px;"></i>
+                    <i class="fa fa-ellipsis-v"></i>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 40px;">No orders found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div style="display: flex; justify-content: flex-start; margin-top: 24px; gap: 8px;">
+        <div style="width: 32px; height: 32px; border-radius: 8px; background-color: var(--accent-blue); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600;">1</div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600;">2</div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600;">3</div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--text-muted);"><i class="fa fa-angle-double-right"></i></div>
+    </div>
 </div>
 {% endblock %}
