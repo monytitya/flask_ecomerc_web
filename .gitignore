@@ -1,2 +1,7 @@
 venv
 .vscode
+__pycache__/
+*.pyc
+database/reset_admin_password.py
+database/run_migration.py
+.idea/
